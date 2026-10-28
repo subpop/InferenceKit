@@ -39,6 +39,11 @@ public struct ModelConfiguration: Sendable, Hashable, Codable, Identifiable {
     public var maxOutputTokens: Int?
     /// Reasoning capabilities, when known.
     public var thinking: ThinkingCapability?
+    /// Whether the model accepts the sampling control `temperature`.
+    /// Nil means unknown; clients should assume it does. Reasoning-first
+    /// models (OpenAI o-series and GPT-5 and later) reject non-default
+    /// temperature with a request error.
+    public var supportsTemperature: Bool?
     /// Supported input content kinds. Nil means unknown.
     public var inputModalities: Set<InputModality>?
 
@@ -49,6 +54,7 @@ public struct ModelConfiguration: Sendable, Hashable, Codable, Identifiable {
         contextWindowTokens: Int? = nil,
         maxOutputTokens: Int? = nil,
         thinking: ThinkingCapability? = nil,
+        supportsTemperature: Bool? = nil,
         inputModalities: Set<InputModality>? = nil
     ) {
         self.id = id
@@ -57,6 +63,7 @@ public struct ModelConfiguration: Sendable, Hashable, Codable, Identifiable {
         self.contextWindowTokens = contextWindowTokens
         self.maxOutputTokens = maxOutputTokens
         self.thinking = thinking
+        self.supportsTemperature = supportsTemperature
         self.inputModalities = inputModalities
     }
 
@@ -71,6 +78,7 @@ public struct ModelConfiguration: Sendable, Hashable, Codable, Identifiable {
         contextWindowTokens: Int? = nil,
         maxOutputTokens: Int? = nil,
         thinking: ThinkingCapability? = nil,
+        supportsTemperature: Bool? = nil,
         inputModalities: Set<InputModality>? = nil
     ) -> ModelConfiguration {
         ModelConfiguration(
@@ -80,6 +88,7 @@ public struct ModelConfiguration: Sendable, Hashable, Codable, Identifiable {
             contextWindowTokens: contextWindowTokens,
             maxOutputTokens: maxOutputTokens,
             thinking: thinking,
+            supportsTemperature: supportsTemperature,
             inputModalities: inputModalities
         )
     }

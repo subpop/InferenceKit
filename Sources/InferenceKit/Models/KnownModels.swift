@@ -99,6 +99,7 @@ extension ModelCatalog {
                 thinking: ThinkingCapability(
                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]
                 ),
+                supportsTemperature: false,
                 inputModalities: [.text, .image]
             ),
             "gpt-6.1-sol": ModelConfiguration(
@@ -109,6 +110,7 @@ extension ModelCatalog {
                 thinking: ThinkingCapability(
                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]
                 ),
+                supportsTemperature: false,
                 inputModalities: [.text, .image]
             ),
             "gpt-6-sol": ModelConfiguration(
@@ -119,6 +121,7 @@ extension ModelCatalog {
                 thinking: ThinkingCapability(
                     supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]
                 ),
+                supportsTemperature: false,
                 inputModalities: [.text, .image]
             ),
             "gpt-6-luna": ModelConfiguration(
@@ -129,6 +132,7 @@ extension ModelCatalog {
                 thinking: ThinkingCapability(
                     supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]
                 ),
+                supportsTemperature: false,
                 inputModalities: [.text, .image]
             ),
             "gpt-5.1": ModelConfiguration(
@@ -139,6 +143,7 @@ extension ModelCatalog {
                 thinking: ThinkingCapability(
                     supportedEfforts: [.minimal, .low, .medium, .high]
                 ),
+                supportsTemperature: false,
                 inputModalities: [.text, .image, .pdf]
             ),
             "gpt-5": ModelConfiguration(
@@ -147,6 +152,7 @@ extension ModelCatalog {
                 contextWindowTokens: 400_000,
                 maxOutputTokens: 128_000,
                 thinking: ThinkingCapability(supportedEfforts: [.low, .medium, .high]),
+                supportsTemperature: false,
                 inputModalities: [.text, .image, .pdf]
             ),
             "gpt-5-mini": ModelConfiguration(
@@ -155,6 +161,7 @@ extension ModelCatalog {
                 contextWindowTokens: 400_000,
                 maxOutputTokens: 128_000,
                 thinking: ThinkingCapability(supportedEfforts: [.low, .medium, .high]),
+                supportsTemperature: false,
                 inputModalities: [.text, .image, .pdf]
             ),
             "gpt-5-nano": ModelConfiguration(
@@ -163,6 +170,7 @@ extension ModelCatalog {
                 contextWindowTokens: 400_000,
                 maxOutputTokens: 128_000,
                 thinking: ThinkingCapability(supportedEfforts: [.low, .medium, .high]),
+                supportsTemperature: false,
                 inputModalities: [.text, .image, .pdf]
             ),
             "gpt-4.1": ModelConfiguration(
@@ -185,6 +193,7 @@ extension ModelCatalog {
                 contextWindowTokens: 200_000,
                 maxOutputTokens: 100_000,
                 thinking: ThinkingCapability(supportedEfforts: [.low, .medium, .high]),
+                supportsTemperature: false,
                 inputModalities: [.text, .image]
             ),
             "o4-mini": ModelConfiguration(
@@ -193,6 +202,7 @@ extension ModelCatalog {
                 contextWindowTokens: 200_000,
                 maxOutputTokens: 100_000,
                 thinking: ThinkingCapability(supportedEfforts: [.low, .medium, .high]),
+                supportsTemperature: false,
                 inputModalities: [.text, .image]
             ),
         ],

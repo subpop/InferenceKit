@@ -203,6 +203,19 @@ Effort `none` is model-specific — GPT-6 Sol and Luna accept it; Astra and
 6.1 Sol reject it. Thinking blocks returned in history carry an opaque
 `signature` that providers require for multi-turn tool use — persist it.
 
+## Prompt caching
+
+`GenerationOptions.promptCaching` asks the provider to cache the prompt
+prefix. Anthropic maps it to `cache_control` breakpoints on the system
+prompt, tool definitions, and the conversation prefix (skipping tool-result
+messages so the breakpoints stay stable across tool-loop rounds); formats
+without caching support ignore it.
+
+```swift
+GenerationOptions(promptCaching: PromptCaching())               // 5-minute TTL
+GenerationOptions(promptCaching: PromptCaching(ttl: .oneHour)) // 1-hour TTL
+```
+
 ## Local inference
 
 ### MLX (Apple Silicon)

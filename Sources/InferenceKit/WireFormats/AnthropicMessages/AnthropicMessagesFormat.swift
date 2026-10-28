@@ -86,6 +86,9 @@ public struct AnthropicMessagesFormat: WireFormat {
             body.temperature = nil
             body.top_p = nil
         }
+        if let caching = request.options.promptCaching {
+            applyCacheBreakpoints(to: &body, ttl: caching.ttl)
+        }
 
         var urlRequest = URLRequest(url: provider.baseURL.appending(path: "messages"))
         urlRequest.httpMethod = "POST"
@@ -136,6 +139,35 @@ public struct AnthropicMessagesFormat: WireFormat {
     }
 
     // MARK: - Encoding
+
+    /// Places `cache_control` breakpoints for prompt caching: on the last
+    /// system block, the last tool definition, and the last content block of
+    /// the second-to-last user message that is not solely tool results. That
+    /// message breakpoint trails the current turn, so it stays on the same
+    /// block across tool-loop rounds, which append tool results after it.
+    /// Anthropic allows four breakpoints; this uses three.
+    private func applyCacheBreakpoints(to body: inout AnthropicRequestBody, ttl: PromptCaching.TTL) {
+        let control = AnthropicCacheControl(ttl: ttl)
+        if let lastIndex = body.system?.indices.last {
+            body.system?[lastIndex].cache_control = control
+        }
+        if let lastIndex = body.tools?.indices.last {
+            body.tools?[lastIndex].cache_control = control
+        }
+
+        var candidateIndices: [Int] = []
+        for (index, message) in body.messages.enumerated()
+        where message.role == "user" && !message.content.allSatisfy({ $0["type"] == .string("tool_result") }) {
+            candidateIndices.append(index)
+        }
+        guard candidateIndices.count >= 2 else { return }
+        let targetIndex = candidateIndices[candidateIndices.count - 2]
+        guard let lastBlockIndex = body.messages[targetIndex].content.indices.last else { return }
+        if case .object(var fields) = body.messages[targetIndex].content[lastBlockIndex] {
+            fields["cache_control"] = control.jsonValue
+            body.messages[targetIndex].content[lastBlockIndex] = .object(fields)
+        }
+    }
 
     private func encodeTool(_ tool: ToolDefinition) throws -> AnthropicTool {
         guard tool.parametersSchema.objectValue != nil else {

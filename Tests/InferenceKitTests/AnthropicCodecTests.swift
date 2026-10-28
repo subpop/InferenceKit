@@ -187,6 +187,74 @@ struct AnthropicCodecTests {
         #expect(body["context_management"]?["edits"]?[0]?["trigger"]?["value"]?.intValue == 50_000)
     }
 
+    // MARK: - Prompt caching
+
+    @Test("Prompt caching marks system, tools, and the second-to-last user turn")
+    func promptCachingOn() throws {
+        var request = try makeRequest()
+        // Wire order: user "Hi", assistant, user [image, "Weather?"],
+        // assistant (tool call), user [tool_result], user "More?".
+        request.messages.insert(contentsOf: [.user("Hi"), .assistant(text: "Hello!")], at: 0)
+        request.messages.append(.user("More?"))
+        request.options.promptCaching = PromptCaching()
+
+        let urlRequest = try format.makeChatRequest(
+            request, provider: .anthropic(apiKey: "key"), model: .custom("m")
+        )
+        let body = try JSONValue(parsing: #require(urlRequest.httpBody))
+        let control = JSONValue.object(["type": .string("ephemeral"), "ttl": .string("5m")])
+
+        // Last system block and last tool definition.
+        #expect(body["system"]?[0]?["cache_control"] == nil)
+        #expect(body["system"]?[1]?["cache_control"] == control)
+        #expect(body["tools"]?[0]?["cache_control"] == control)
+
+        // The second-to-last non-tool-result user message is the multimodal
+        // "Weather?" turn; the breakpoint lands on its last content block.
+        #expect(body["messages"]?[2]?["content"]?[0]?["cache_control"] == nil)
+        #expect(body["messages"]?[2]?["content"]?[1]?["cache_control"] == control)
+        // Not on the older turn, the current turn, or the tool results.
+        #expect(body["messages"]?[0]?["content"]?[0]?["cache_control"] == nil)
+        #expect(body["messages"]?[4]?["content"]?[0]?["cache_control"] == nil)
+        #expect(body["messages"]?[5]?["content"]?[0]?["cache_control"] == nil)
+    }
+
+    @Test("Prompt caching TTL maps to the cache_control ttl field")
+    func promptCachingTTL() throws {
+        var request = try makeRequest()
+        request.messages.insert(contentsOf: [.user("Hi"), .assistant(text: "Hello!")], at: 0)
+        request.messages.append(.user("More?"))
+        request.options.promptCaching = PromptCaching(ttl: .oneHour)
+
+        let urlRequest = try format.makeChatRequest(
+            request, provider: .anthropic(apiKey: "key"), model: .custom("m")
+        )
+        let body = try JSONValue(parsing: #require(urlRequest.httpBody))
+        let control = JSONValue.object(["type": .string("ephemeral"), "ttl": .string("1h")])
+        #expect(body["system"]?[1]?["cache_control"] == control)
+        #expect(body["tools"]?[0]?["cache_control"] == control)
+        #expect(body["messages"]?[2]?["content"]?[1]?["cache_control"] == control)
+    }
+
+    @Test("Prompt caching skips the message breakpoint without two user turns")
+    func promptCachingShortHistory() throws {
+        var request = try makeRequest()
+        request.options.promptCaching = PromptCaching()
+
+        let urlRequest = try format.makeChatRequest(
+            request, provider: .anthropic(apiKey: "key"), model: .custom("m")
+        )
+        let body = try JSONValue(parsing: #require(urlRequest.httpBody))
+        #expect(body["system"]?[1]?["cache_control"] != nil)
+        #expect(body["tools"]?[0]?["cache_control"] != nil)
+        // Only one non-tool-result user message: no message breakpoint.
+        for message in body["messages"]?.arrayValue ?? [] {
+            for block in message["content"]?.arrayValue ?? [] {
+                #expect(block["cache_control"] == nil)
+            }
+        }
+    }
+
     // MARK: - Stream decoding
 
     private let streamPayloads: [String] = [

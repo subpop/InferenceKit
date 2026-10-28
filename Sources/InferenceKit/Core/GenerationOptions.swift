@@ -87,6 +87,26 @@ public struct Compaction: Sendable, Hashable, Codable {
     }
 }
 
+/// Provider-side prompt caching. Anthropic maps this to `cache_control`
+/// breakpoints on the system prompt, tool definitions, and the conversation
+/// prefix; formats without caching support silently ignore it (caching is
+/// advisory — it changes cost and latency, never results).
+public struct PromptCaching: Sendable, Hashable, Codable {
+    /// How long a cached prefix remains valid. Reads refresh the TTL.
+    public enum TTL: String, Sendable, Hashable, Codable, CaseIterable {
+        /// Five minutes; the provider default.
+        case fiveMinutes = "5m"
+        /// One hour.
+        case oneHour = "1h"
+    }
+
+    public var ttl: TTL
+
+    public init(ttl: TTL = .fiveMinutes) {
+        self.ttl = ttl
+    }
+}
+
 /// Normalized generation options. Fields a wire format cannot express either
 /// throw ``InferenceError/unsupportedFeature(_:context:)`` (semantics-changing, e.g.
 /// stop sequences) or are silently ignored where they are only advisory
@@ -103,6 +123,9 @@ public struct GenerationOptions: Sendable, Hashable, Codable {
     /// (Ollama `num_ctx`, MLX). Ignored by hosted APIs.
     public var contextWindowTokens: Int?
     public var compaction: Compaction?
+    /// Provider-side prompt caching. Advisory: formats without caching
+    /// support ignore it.
+    public var promptCaching: PromptCaching?
 
     public init(
         temperature: Double? = nil,
@@ -111,7 +134,8 @@ public struct GenerationOptions: Sendable, Hashable, Codable {
         stopSequences: [String]? = nil,
         thinking: ThinkingConfiguration? = nil,
         contextWindowTokens: Int? = nil,
-        compaction: Compaction? = nil
+        compaction: Compaction? = nil,
+        promptCaching: PromptCaching? = nil
     ) {
         self.temperature = temperature
         self.topP = topP
@@ -120,6 +144,7 @@ public struct GenerationOptions: Sendable, Hashable, Codable {
         self.thinking = thinking
         self.contextWindowTokens = contextWindowTokens
         self.compaction = compaction
+        self.promptCaching = promptCaching
     }
 
     /// Validates the options against a model's known capabilities. Unknown

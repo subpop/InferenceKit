@@ -30,9 +30,27 @@ struct AnthropicRequestBody: Encodable {
     var context_management: AnthropicContextManagement?
 }
 
+/// `cache_control` block property for prompt caching. Placed on cacheable
+/// blocks: system text, tool definitions, and message content blocks.
+struct AnthropicCacheControl: Encodable {
+    private let type = "ephemeral"
+    var ttl: String
+
+    init(ttl: PromptCaching.TTL) {
+        self.ttl = ttl.rawValue
+    }
+
+    /// The same value as a JSON object, for content blocks encoded as
+    /// `JSONValue`.
+    var jsonValue: JSONValue {
+        .object(["type": .string("ephemeral"), "ttl": .string(ttl)])
+    }
+}
+
 struct AnthropicTextBlock: Encodable {
     let type = "text"
     var text: String
+    var cache_control: AnthropicCacheControl? = nil
 }
 
 /// `thinking` parameter. `adaptive` (5.x-era adaptive thinking) lets Anthropic
@@ -66,6 +84,7 @@ struct AnthropicTool: Encodable {
     var name: String
     var description: String
     var input_schema: JSONValue
+    var cache_control: AnthropicCacheControl? = nil
 }
 
 /// One wire message. Content blocks are built as `JSONValue` because their

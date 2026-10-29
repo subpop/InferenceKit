@@ -26,6 +26,8 @@ struct FoundationModelsEngineTests {
         let engine = FoundationModelsEngine()
         #expect(engine.model.id == "apple-foundation-model")
         #expect(engine.model.displayName == "Foundation Models (Apple Intelligence)")
+        #expect(engine.model.contextWindowTokens == 4_096)
+        #expect(engine.model.maxOutputTokens == 4_096)
     }
 
     @Test("Engine streams a response when Apple Intelligence is available")

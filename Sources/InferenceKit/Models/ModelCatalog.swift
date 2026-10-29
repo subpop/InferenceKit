@@ -58,13 +58,6 @@ extension ModelCatalog: Encodable {}
 // MARK: - Flagship model constants
 
 extension ModelConfiguration {
-    /// The on-device Apple Foundation Models model. For use with
-    /// `InferenceKitFoundationModels`.
-    public static let foundationModels = ModelConfiguration(
-        id: "apple-foundation-model",
-        displayName: "Foundation Models (Apple Intelligence)"
-    )
-
     private static func known(_ id: String, _ providerID: String) -> ModelConfiguration {
         ModelCatalog.bundled.model(id, providerID: providerID) ?? ModelConfiguration(id: id)
     }

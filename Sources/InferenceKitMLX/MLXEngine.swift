@@ -71,7 +71,7 @@ public struct MLXEngine: InferenceEngine {
             using: #huggingFaceTokenizerLoader(),
             id: id,
             revision: revision,
-            progressHandler: progressHandler
+            progress: .download(progressHandler)
         )
         return MLXEngine(
             container: container,
@@ -116,17 +116,24 @@ public struct MLXEngine: InferenceEngine {
                     )
                     session.tools = tools.isEmpty ? nil : tools
 
-                    var text = ""
                     var blocks: [ContentBlock] = []
 
                     for try await generation in session.streamDetails(to: chatMessages) {
                         switch generation {
                         case .chunk(let chunk):
                             if !chunk.isEmpty {
-                                text += chunk
                                 blocks.append(.text(chunk))
                                 continuation.yield(.textDelta(chunk))
                             }
+
+                        case .reasoning(let reasoning):
+                            if !reasoning.isEmpty {
+                                blocks.append(.thinking(ThinkingBlock(text: reasoning)))
+                                continuation.yield(.thinkingDelta(reasoning))
+                            }
+
+                        case .steering:
+                            break
 
                         case .toolCall(let call):
                             let event = Self.toolCall(from: call)
@@ -147,17 +154,24 @@ public struct MLXEngine: InferenceEngine {
                         case .info(let info):
                             let usage = Usage(
                                 inputTokens: info.promptTokenCount + info.cachedPromptTokenCount,
-                                outputTokens: info.generationTokenCount
+                                outputTokens: info.generationTokenCount,
+                                reasoningTokens: info.reasoningTokenCount
                             )
                             continuation.yield(.usage(usage))
 
-                            // Merge adjacent text blocks into one.
+                            // Merge adjacent text and thinking blocks.
                             var content: [ContentBlock] = []
                             for block in blocks {
                                 if case .text(let existing) = content.last,
                                     case .text(let newText) = block
                                 {
                                     content[content.count - 1] = .text(existing + newText)
+                                } else if case .thinking(let existing) = content.last,
+                                    case .thinking(let newThinking) = block
+                                {
+                                    content[content.count - 1] = .thinking(ThinkingBlock(
+                                        text: existing.text + newThinking.text
+                                    ))
                                 } else {
                                     content.append(block)
                                 }
@@ -190,7 +204,7 @@ public struct MLXEngine: InferenceEngine {
         switch raw {
         case .stop: .stop
         case .length: .length
-        case .cancelled: .other
+        case .steered, .interrupted, .cancelled: .other
         }
     }
 

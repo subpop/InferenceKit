@@ -26,10 +26,10 @@ let package = Package(
     dependencies: [
         // MLX local inference. The iOS 17 / macOS 14 floors above are driven
         // by mlx-swift-lm's platform requirements.
-        .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMinor(from: "3.32.3")),
+        .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMinor(from: "3.33.0")),
         // Declared directly (mlx-swift-lm pins the same version) so the test
         // target can configure MLX's Metal library location.
-        .package(url: "https://github.com/ml-explore/mlx-swift", .upToNextMinor(from: "0.32.3")),
+        .package(url: "https://github.com/ml-explore/mlx-swift", .upToNextMinor(from: "0.33.0")),
         // HuggingFace download/tokenizer integration used by MLXHuggingFace.
         .package(url: "https://github.com/huggingface/swift-huggingface", from: "0.9.0"),
         .package(url: "https://github.com/huggingface/swift-transformers", from: "1.3.0"),

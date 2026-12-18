@@ -308,7 +308,7 @@ public struct MLXEngine: InferenceEngine {
     }
 
     private static func toolSpecs(from tools: [ToolDefinition]) throws -> [ToolSpec] {
-        try tools.map { tool in
+        tools.map { tool in
             [
                 "type": "function",
                 "function": [
